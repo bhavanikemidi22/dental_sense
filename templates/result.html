@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Dental Sense - Result</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <h1>Analysis Result</h1>
+    <div>
+        <img src="/{{ image_path }}" alt="Dental X-ray" style="max-width:400px;">
+        <h2>Prediction:</h2>
+        <ul>
+            <li>Cavity: <b>{{ result['cavity'] }}</b></li>
+        </ul>
+    </div>
+    <a href="/">&#8592; Back</a>
+    <hr>
+    <h2>Dental Chatbot</h2>
+    <div id="chatbot">
+        <div id="chat-log"></div>
+        <input type="text" id="user-input" placeholder="Ask a dental question...">
+        <button onclick="sendMessage()">Send</button>
+    </div>
+    <script>
+        function sendMessage() {
+            const input = document.getElementById('user-input').value;
+            if (!input) return;
+            fetch('/chatbot', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: 'user_input=' + encodeURIComponent(input)
+            })
+            .then(response => response.json())
+            .then(data => {
+                const log = document.getElementById('chat-log');
+                log.innerHTML += `<div><b>You:</b> ${input}</div>`;
+                log.innerHTML += `<div><b>Bot:</b> ${data.response}</div>`;
+                document.getElementById('user-input').value = '';
+            });
+        }
+    </script>
+</body>
+</html>
